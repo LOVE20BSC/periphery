@@ -152,7 +152,7 @@ interface LOVE20HubLike {
     function stakeLiquidityWithNative(StakeLiquidityWithNativeParams calldata params)
         external
         payable
-        returns (uint256 govVotesAdded, uint256 liquiditySharesAdded);
+        returns (uint256 govPowerAdded, uint256 liquiditySharesAdded);
 }
 
 struct StakeLiquidityWithNativeParams {

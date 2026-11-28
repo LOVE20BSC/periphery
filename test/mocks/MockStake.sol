@@ -29,11 +29,11 @@ struct LiquidityStakedPayload {
     uint256 parentTokenAmount;
     uint256 promisedWaitingPhases;
     uint256 prevPromisedWaitingPhases;
-    uint256 govVotesAdded;
+    uint256 govPowerAdded;
     uint256 liquiditySharesAdded;
     uint256 liquidityShares;
     uint256 totalLiquidityShares;
-    uint256 totalGovVotes;
+    uint256 totalGovPower;
     uint256 totalWithdrawableLp;
 }
 
@@ -94,7 +94,7 @@ contract MockStake is IStake {
         uint256 promisedWaitingPhases,
         uint256 memberId,
         uint256 deadline
-    ) external override returns (uint256 govVotesAdded, uint256 liquiditySharesAdded) {
+    ) external override returns (uint256 govPowerAdded, uint256 liquiditySharesAdded) {
         if (block.timestamp > deadline) revert DeadlineExpired(deadline);
         if (tokenAmount == 0) revert ZeroTokenAmount();
         if (parentTokenAmount == 0) revert ZeroParentTokenAmount();
@@ -121,7 +121,7 @@ contract MockStake is IStake {
         _liquiditySharesByMemberId[tokenAddress][memberId] = previousShares + liquiditySharesAdded;
         _promisedWaitingPhasesByMemberId[tokenAddress][memberId] = promisedWaitingPhases;
         _totalLiquidityShares[tokenAddress] += liquiditySharesAdded;
-        govVotesAdded = (previousShares + liquiditySharesAdded) * promisedWaitingPhases - previousShares * previousPhases;
+        govPowerAdded = (previousShares + liquiditySharesAdded) * promisedWaitingPhases - previousShares * previousPhases;
 
         LiquidityStakedPayload memory payload;
         payload.tokenAddress = tokenAddress;
@@ -132,11 +132,11 @@ contract MockStake is IStake {
         payload.parentTokenAmount = parentTokenAmountIn;
         payload.promisedWaitingPhases = promisedWaitingPhases;
         payload.prevPromisedWaitingPhases = previousPhases;
-        payload.govVotesAdded = govVotesAdded;
+        payload.govPowerAdded = govPowerAdded;
         payload.liquiditySharesAdded = liquiditySharesAdded;
         payload.liquidityShares = previousShares + liquiditySharesAdded;
         payload.totalLiquidityShares = _totalLiquidityShares[tokenAddress];
-        payload.totalGovVotes = _totalLiquidityShares[tokenAddress] * promisedWaitingPhases;
+        payload.totalGovPower = _totalLiquidityShares[tokenAddress] * promisedWaitingPhases;
         payload.totalWithdrawableLp = 0;
         _emitLiquidityStaked(payload);
     }
@@ -187,11 +187,11 @@ contract MockStake is IStake {
             parentTokenAmount: payload.parentTokenAmount,
             promisedWaitingPhases: payload.promisedWaitingPhases,
             prevPromisedWaitingPhases: payload.prevPromisedWaitingPhases,
-            govVotesAdded: payload.govVotesAdded,
+            govPowerAdded: payload.govPowerAdded,
             liquiditySharesAdded: payload.liquiditySharesAdded,
             liquidityShares: payload.liquidityShares,
             totalLiquidityShares: payload.totalLiquidityShares,
-            totalGovVotes: payload.totalGovVotes,
+            totalGovPower: payload.totalGovPower,
             totalWithdrawableLp: payload.totalWithdrawableLp
         });
     }
@@ -284,19 +284,19 @@ contract MockStake is IStake {
         return 0;
     }
 
-    function totalGovVotes(address, uint256) external pure override returns (uint256) {
+    function totalGovPower(address, uint256) external pure override returns (uint256) {
         return 0;
     }
 
-    function totalGovVotesAdded(address, uint256) external pure override returns (uint256) {
+    function totalGovPowerAdded(address, uint256) external pure override returns (uint256) {
         return 0;
     }
 
-    function totalGovVotesRemoved(address, uint256) external pure override returns (uint256) {
+    function totalGovPowerRemoved(address, uint256) external pure override returns (uint256) {
         return 0;
     }
 
-    function govVotes(address, uint256, uint256) external pure override returns (uint256) {
+    function govPower(address, uint256, uint256) external pure override returns (uint256) {
         return 0;
     }
 

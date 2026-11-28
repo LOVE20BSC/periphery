@@ -113,7 +113,7 @@ contract LOVE20Hub is ReentrancyGuard, ILOVE20Hub {
     function stakeLiquidityWithToken(StakeLiquidityWithTokenParams calldata params)
         external
         nonReentrant
-        returns (uint256 govVotesAdded, uint256 liquiditySharesAdded)
+        returns (uint256 govPowerAdded, uint256 liquiditySharesAdded)
     {
         _checkDeadline(params.deadline);
         if (params.tokenAddress == address(0)) revert ZeroTokenAddress();
@@ -129,7 +129,7 @@ contract LOVE20Hub is ReentrancyGuard, ILOVE20Hub {
             context, params.tokenAmountDesired, params.parentTokenAmountDesired, params.deadline
         );
 
-        (govVotesAdded, liquiditySharesAdded) = _stake(
+        (govPowerAdded, liquiditySharesAdded) = _stake(
             context,
             amounts,
             params.promisedWaitingPhases,
@@ -158,7 +158,7 @@ contract LOVE20Hub is ReentrancyGuard, ILOVE20Hub {
         external
         payable
         nonReentrant
-        returns (uint256 govVotesAdded, uint256 liquiditySharesAdded)
+        returns (uint256 govPowerAdded, uint256 liquiditySharesAdded)
     {
         _checkDeadline(params.deadline);
         if (params.tokenAddress == address(0)) revert ZeroTokenAddress();
@@ -176,7 +176,7 @@ contract LOVE20Hub is ReentrancyGuard, ILOVE20Hub {
         HubAmounts memory amounts =
             _prepareStake(context, params.tokenAmountDesired, msg.value, params.deadline);
 
-        (govVotesAdded, liquiditySharesAdded) = _stake(
+        (govPowerAdded, liquiditySharesAdded) = _stake(
             context,
             amounts,
             params.promisedWaitingPhases,
@@ -697,7 +697,7 @@ contract LOVE20Hub is ReentrancyGuard, ILOVE20Hub {
         uint256 memberId,
         uint256 minLiquidityShares,
         uint256 deadline
-    ) private returns (uint256 govVotesAdded, uint256 liquiditySharesAdded) {
+    ) private returns (uint256 govPowerAdded, uint256 liquiditySharesAdded) {
         {
             (uint256 shares,, uint256 current,,,,) = IStake(STAKE_ADDRESS).memberStake(context.tokenAddress, memberId);
             if (shares != 0 && promisedWaitingPhases != current) {
@@ -708,7 +708,7 @@ contract LOVE20Hub is ReentrancyGuard, ILOVE20Hub {
         _approveToken(context.tokenAddress, stakeAddress, amounts.preparedAmountA);
         _approveToken(context.parentTokenAddress, stakeAddress, amounts.preparedAmountB);
 
-        (govVotesAdded, liquiditySharesAdded) = IStake(stakeAddress).stakeLiquidity(
+        (govPowerAdded, liquiditySharesAdded) = IStake(stakeAddress).stakeLiquidity(
             context.tokenAddress,
             amounts.preparedAmountA,
             amounts.preparedAmountB,
@@ -868,7 +868,7 @@ contract LOVE20Hub is ReentrancyGuard, ILOVE20Hub {
             ? quote.expectedLiquidity
             : (totalLiquidityShares * quote.expectedLiquidity) / withdrawableLp;
         quote.liquidityShares = memberLiquidityShares + quote.liquiditySharesAdded;
-        quote.govVotesAdded = quote.liquidityShares * promisedWaitingPhases
+        quote.govPowerAdded = quote.liquidityShares * promisedWaitingPhases
             - memberLiquidityShares * currentPromisedWaitingPhases;
     }
 

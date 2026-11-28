@@ -68,7 +68,7 @@ struct StakeLiquidityQuote {
     uint256 expectedLiquidity;
     uint256 liquiditySharesAdded;
     uint256 liquidityShares;
-    uint256 govVotesAdded;
+    uint256 govPowerAdded;
 }
 
 interface ILOVE20HubErrors {
@@ -193,12 +193,12 @@ interface ILOVE20Hub is ILOVE20HubErrors, ILOVE20HubEvents {
 
     function stakeLiquidityWithToken(StakeLiquidityWithTokenParams calldata params)
         external
-        returns (uint256 govVotesAdded, uint256 liquiditySharesAdded);
+        returns (uint256 govPowerAdded, uint256 liquiditySharesAdded);
 
     function stakeLiquidityWithNative(StakeLiquidityWithNativeParams calldata params)
         external
         payable
-        returns (uint256 govVotesAdded, uint256 liquiditySharesAdded);
+        returns (uint256 govPowerAdded, uint256 liquiditySharesAdded);
 
     function addLiquidityWithToken(AddLiquidityWithTokenParams calldata params)
         external

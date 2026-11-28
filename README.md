@@ -31,7 +31,7 @@
 **报价**四个，纯 `view` 试算：`quoteLp` / `quoteLpWithNative` / `quoteStakeLiquidity` /
 `quoteStakeLiquidityWithNative`。全部返回 `hasLiquidity`（区分首次注资）与 `suggested*Min`；质押报价
 必须带 `memberId` 与 `promisedWaitingPhases`，并额外返回 `liquiditySharesAdded` / `liquidityShares` /
-`govVotesAdded`——对外可读的是**流动性质押份额**、治理票与承诺解锁期；流动性凭证交给 core 的质押合约持有，对外只体现为流动性质押份额。
+`govPowerAdded`。流动性凭证由 core 的质押合约持有。成员的质押状态以流动性质押份额、治理权和承诺解锁期查询。
 
 swap、折算、退款三者的实现在四条写入口之间**共用一份**，数学只存在一处。
 
@@ -168,7 +168,7 @@ Hub 自己的 `_amountOut` 与 Router 的 `getAmountOut` 是逐项相同的整�
 `pairAddress` 在 pair 尚不存在时（组 LP 冷启动、由 Router 建池）于 `addLiquidity` 返回后回读一次。
 **不用 CREATE2 预算**：pair init code hash 在 `dex` 与 Pancake 不同，作为构造参数填错时静默发错地址。
 
-**Hub 事件只记编排事实**：`prepared*` / `remaining*` 四个量。份额、票权、等待期、各种 `total*` 一律
+**Hub 事件只记编排事实**：`prepared*` / `remaining*` 四个量。份额、治理权、等待期、各种 `total*` 一律
 不复制——那些由同一笔交易里 `core` 的 `LiquidityStaked` 提供，两处各记一遍就是双份对账源。
 `prepared − remaining` 恒等于实际入池量（质押对 core、组 LP 对 Router），写成跨层验收断言而不是加
 派生字段。不加 `inputTokenSymbol`（机器可读值不得用 `string`），不加 Router 地址（不可变部署参数

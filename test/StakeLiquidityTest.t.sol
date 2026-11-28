@@ -55,7 +55,7 @@ contract StakeLiquidityTest is HubTestBase {
 
         vm.recordLogs();
         vm.prank(alice);
-        (uint256 govVotesAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
+        (uint256 govPowerAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
             StakeLiquidityWithTokenParams({
                 tokenAddress: address(token),
                 tokenAmountDesired: 10_000e18,
@@ -69,7 +69,7 @@ contract StakeLiquidityTest is HubTestBase {
         Vm.Log[] memory logs = vm.getRecordedLogs();
 
         assertGt(liquiditySharesAdded, 0, "liquidity shares minted");
-        assertGt(govVotesAdded, 0, "gov votes added");
+        assertGt(govPowerAdded, 0, "gov votes added");
 
         HubAmounts memory hubAmounts = _hubAmounts(logs, STAKED_WITH_TOKEN_TOPIC);
         StakeAmounts memory coreAmounts = _stakeAmounts(logs);
@@ -94,7 +94,7 @@ contract StakeLiquidityTest is HubTestBase {
 
         vm.recordLogs();
         vm.prank(alice);
-        (uint256 govVotesAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
+        (uint256 govPowerAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
             StakeLiquidityWithTokenParams({
                 tokenAddress: address(token),
                 tokenAmountDesired: 10_000e18,
@@ -108,7 +108,7 @@ contract StakeLiquidityTest is HubTestBase {
         Vm.Log[] memory logs = vm.getRecordedLogs();
 
         assertGt(liquiditySharesAdded, 0, "liquidity shares minted");
-        assertGt(govVotesAdded, 0, "gov votes added");
+        assertGt(govPowerAdded, 0, "gov votes added");
 
         HubAmounts memory hubAmounts = _hubAmounts(logs, STAKED_WITH_TOKEN_TOPIC);
         StakeAmounts memory coreAmounts = _stakeAmounts(logs);
@@ -130,7 +130,7 @@ contract StakeLiquidityTest is HubTestBase {
 
         vm.recordLogs();
         vm.prank(alice);
-        (uint256 govVotesAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithNative{value: 10_000e18}(
+        (uint256 govPowerAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithNative{value: 10_000e18}(
             StakeLiquidityWithNativeParams({
                 tokenAddress: address(token),
                 tokenAmountDesired: 0,
@@ -143,7 +143,7 @@ contract StakeLiquidityTest is HubTestBase {
         Vm.Log[] memory logs = vm.getRecordedLogs();
 
         assertGt(liquiditySharesAdded, 0, "liquidity shares minted");
-        assertGt(govVotesAdded, 0, "gov votes added");
+        assertGt(govPowerAdded, 0, "gov votes added");
 
         HubAmounts memory hubAmounts = _hubAmounts(logs, STAKED_WITH_NATIVE_TOPIC);
         StakeAmounts memory coreAmounts = _stakeAmounts(logs);
@@ -166,10 +166,10 @@ contract StakeLiquidityTest is HubTestBase {
         );
 
         assertGt(quote.liquiditySharesAdded, 0, "quote predicts a non-zero share increment");
-        assertGt(quote.govVotesAdded, 0, "quote predicts a non-zero vote increment");
+        assertGt(quote.govPowerAdded, 0, "quote predicts a non-zero vote increment");
 
         vm.prank(alice);
-        (uint256 govVotesAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
+        (uint256 govPowerAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
             StakeLiquidityWithTokenParams({
                 tokenAddress: address(token),
                 tokenAmountDesired: 10_000e18,
@@ -182,10 +182,10 @@ contract StakeLiquidityTest is HubTestBase {
         );
 
         assertEq(quote.liquiditySharesAdded, liquiditySharesAdded, "predicted share increment");
-        assertEq(quote.govVotesAdded, govVotesAdded, "predicted vote increment");
+        assertEq(quote.govPowerAdded, govPowerAdded, "predicted vote increment");
     }
 
-    /// @dev The quote must read the member's existing position, otherwise `govVotesAdded` is computed
+    /// @dev The quote must read the member's existing position, otherwise `govPowerAdded` is computed
     ///      against the wrong baseline.
     function testStakeQuotePredictsOnTopOfAnExistingPosition() public {
         _fundAlice(20_000e18, 20_000e18);
@@ -206,7 +206,7 @@ contract StakeLiquidityTest is HubTestBase {
         StakeLiquidityQuote memory quote = hub.quoteStakeLiquidity(
             address(token), 10_000e18, 1_000e18, MEMBER_ID, PROMISED_WAITING_PHASES
         );
-        (uint256 govVotesAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
+        (uint256 govPowerAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
             StakeLiquidityWithTokenParams({
                 tokenAddress: address(token),
                 tokenAmountDesired: 10_000e18,
@@ -220,7 +220,7 @@ contract StakeLiquidityTest is HubTestBase {
         vm.stopPrank();
 
         assertEq(quote.liquiditySharesAdded, liquiditySharesAdded, "predicted increment on a non-empty position");
-        assertEq(quote.govVotesAdded, govVotesAdded, "predicted vote increment on a non-empty position");
+        assertEq(quote.govPowerAdded, govPowerAdded, "predicted vote increment on a non-empty position");
     }
 
     /// @dev The same quote/write agreement under a DEX that charges a protocol fee, where the LP actually
@@ -236,7 +236,7 @@ contract StakeLiquidityTest is HubTestBase {
         );
 
         vm.prank(alice);
-        (uint256 govVotesAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
+        (uint256 govPowerAdded, uint256 liquiditySharesAdded) = hub.stakeLiquidityWithToken(
             StakeLiquidityWithTokenParams({
                 tokenAddress: address(token),
                 tokenAmountDesired: 10_000e18,
@@ -249,7 +249,7 @@ contract StakeLiquidityTest is HubTestBase {
         );
 
         assertEq(quote.liquiditySharesAdded, liquiditySharesAdded, "predicted share increment");
-        assertEq(quote.govVotesAdded, govVotesAdded, "predicted vote increment");
+        assertEq(quote.govPowerAdded, govPowerAdded, "predicted vote increment");
     }
 
     function testExistingStakeRequiresSeparateCommitmentIncreaseBeforeTopup() public {
@@ -266,7 +266,7 @@ contract StakeLiquidityTest is HubTestBase {
         hub.stakeLiquidityWithToken(params);
         StakeLiquidityQuote memory quote = hub.quoteStakeLiquidity(address(token), 1000e18, 1000e18, MEMBER_ID, params.promisedWaitingPhases);
         StakeLiquidityQuote memory nativeQuote = hub.quoteStakeLiquidityWithNative(address(token), 1000e18, 1000e18, MEMBER_ID, params.promisedWaitingPhases);
-        assertEq(nativeQuote.govVotesAdded, quote.govVotesAdded, "native quote uses the requested commitment");
+        assertEq(nativeQuote.govPowerAdded, quote.govPowerAdded, "native quote uses the requested commitment");
         bytes memory lowerCommitmentError = abi.encodeWithSelector(ILOVE20HubErrors.PromisedWaitingPhasesMismatch.selector, PHASES_MIN, PROMISED_WAITING_PHASES);
         vm.expectRevert(lowerCommitmentError);
         hub.quoteStakeLiquidity(address(token), 1000e18, 1000e18, MEMBER_ID, PHASES_MIN);
@@ -274,7 +274,7 @@ contract StakeLiquidityTest is HubTestBase {
         hub.quoteStakeLiquidityWithNative(address(token), 1000e18, 1000e18, MEMBER_ID, PHASES_MIN);
         uint256 commitmentVotes = stake.increasePromisedWaitingPhases(address(token), MEMBER_ID, params.promisedWaitingPhases);
         (uint256 addedVotes, uint256 addedShares) = hub.stakeLiquidityWithToken(params);
-        assertEq(quote.govVotesAdded, commitmentVotes + addedVotes, "quote includes commitment increase and top-up");
+        assertEq(quote.govPowerAdded, commitmentVotes + addedVotes, "quote includes commitment increase and top-up");
         assertEq(addedVotes, addedShares * params.promisedWaitingPhases, "only the top-up adds votes after the separate change");
         vm.stopPrank();
     }
