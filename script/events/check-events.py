@@ -43,6 +43,7 @@ REPO = EVENTS_DIR.parent.parent
 # still pass.
 #   root: allowed first field names; empty means the emitter itself is the root key.
 #   round_after: `round` must follow at least one of these fields when present.
+#   phase_after: `phase` must follow at least one of these fields when present.
 FAMILIES = {
     "periphery.hub": {"root": ("tokenAddress",), "round_after": ()},
     "periphery.pair": {"root": ("pairAddress",), "round_after": ()},
@@ -189,11 +190,12 @@ def check_families(events):
         roots = rule["root"]
         if roots and (not params or params[0] not in roots):
             problems.append(f"{name}: first field {params[0] if params else '<none>'} not in {roots}")
-        if "round" in params:
-            index = params.index("round")
-            anchors = [params.index(a) for a in rule["round_after"] if a in params]
-            if anchors and index < max(anchors):
-                problems.append(f"{name}: round before {params[max(anchors)]}")
+        for field, anchor_rule in (("round", "round_after"), ("phase", "phase_after")):
+            if field in params:
+                index = params.index(field)
+                anchors = [params.index(a) for a in rule.get(anchor_rule, ()) if a in params]
+                if anchors and index < max(anchors):
+                    problems.append(f"{name}: {field} before {params[max(anchors)]}")
     if problems:
         sys.exit("family slot violations:\n  " + "\n  ".join(problems))
     return len(names)
