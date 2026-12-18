@@ -300,19 +300,19 @@ contract MockStake is IStake {
         return 0;
     }
 
-    function totalValidBoostShares(address, uint256) external pure override returns (uint256) {
+    function totalBoostPower(address, uint256) external pure override returns (uint256) {
         return 0;
     }
 
-    function totalValidBoostSharesAdded(address, uint256) external pure override returns (uint256) {
+    function totalBoostPowerAdded(address, uint256) external pure override returns (uint256) {
         return 0;
     }
 
-    function totalValidBoostSharesRemoved(address, uint256) external pure override returns (uint256) {
+    function totalBoostPowerRemoved(address, uint256) external pure override returns (uint256) {
         return 0;
     }
 
-    function validBoostShares(address, uint256, uint256) external pure override returns (uint256) {
+    function boostPower(address, uint256, uint256) external pure override returns (uint256) {
         return 0;
     }
 
