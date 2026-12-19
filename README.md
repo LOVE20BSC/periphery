@@ -3,21 +3,19 @@
 依赖 LOVE20 协议**已部署合约**的外围合约。本仓的定位是「可随时替换」：它读取 `core` 的状态、
 写入 `core` 的账本，但自己**不持有账本、不发行凭证、不折叠协议状态**。
 
-判据是一条编译期事实：`periphery` 的合约 `import @core/`，`tools` 的合约不 import 任何协议合约。
-新增合约归属哪个仓库按「是否依赖协议已部署合约」判定，见
-[repositories.md](https://github.com/LOVE20BSC/matt-gov/blob/main/docs/repositories.md)。
+依赖已部署协议合约的工具放在 `periphery`，不依赖协议合约的独立工具放在 `tools`。
 
 ## 文档入口
 
 | 目标 | 权威入口 |
 | --- | --- |
-| 面向社区的协议规则与术语 | [LOVE20 协议文档](https://github.com/LOVE20BSC/docs/blob/main/index.md) · [正式术语表](https://github.com/LOVE20BSC/docs/blob/main/GLOSSARY.md) |
+| 面向社区的协议规则与术语 | [LOVE20 协议文档](https://love20bsc.github.io/docs/) · [正式术语表](https://love20bsc.github.io/docs/GLOSSARY.html) |
 | LOVE20Hub 当前实现与 ABI | [LOVE20Hub.sol](src/LOVE20Hub.sol) · [ILOVE20Hub.sol](src/interfaces/ILOVE20Hub.sol) |
-| 跨仓职责与历史设计记录 | [仓库关系](https://github.com/LOVE20BSC/matt-gov/blob/main/docs/repositories.md) · [Hub 历史 ADR](https://github.com/LOVE20BSC/matt-gov/blob/main/docs/adr/2026-11-14-periphery-hub-dual-sided-and-generic-lp.md) |
-| 合约工程与事件规范 | [合约开发规范](https://github.com/LOVE20BSC/matt-gov/blob/main/docs/dev-standards.md) · [事件规范](https://github.com/LOVE20BSC/matt-gov/blob/main/docs/event-standards.md) · [错误规范](https://github.com/LOVE20BSC/matt-gov/blob/main/docs/error-standards.md) |
+| 质押与流动性 | [Core 质押规则](https://love20bsc.github.io/core/specs/04-stake.html) · [DEX 兼容性规格](https://github.com/LOVE20BSC/compatibility/blob/main/SPEC.md) |
+| 核对交易结果 | [事件](#事件) · [退款](#退款) |
 | 部署与测试 | [部署](#部署) · [测试](#测试) |
 
-`lib/core/docs/` 中的 Core 文档随 `lib/core` 的 Git 固定版本提供，是固定提交的依赖快照。本仓集成以该固定版本源码与测试为准，上游现行规格和白皮书由 [`core/docs/`](https://github.com/LOVE20BSC/core/tree/main/docs) 维护。本仓升级 Core 时同步 `lib/core` 指针。
+`lib/core/docs/` 中的 Core 文档随 `lib/core` 的 Git 固定版本提供，是固定提交的依赖快照。本仓集成以该固定版本源码与测试为准。上游现行文档见 [Core 开发规格](https://love20bsc.github.io/core/specs/)和[设计白皮书](https://love20bsc.github.io/core/whitepaper-core.html)。本仓升级 Core 时同步 `lib/core` 指针。
 
 ## 合约
 
@@ -141,7 +139,7 @@ feeLp = supply · (rootK − rootKLast) · k / (a·rootK + k·rootKLast)
 
 已有流动性质押份额的成员通过 Hub 追加质押时，须沿用 `Stake.memberStake(tokenAddress, memberId)` 返回的等待期。Hub 在完成资产准备、调用 Stake 之前自行读取成员仓位，申请值与当前值不同时回滚 `PromisedWaitingPhasesMismatch(requested, current)`。首次建立仓位可在允许范围内选择等待期。
 
-质押报价在计算预计入池量后读取成员仓位。报价拒绝小于当前等待期的请求，回滚 `PromisedWaitingPhasesMismatch`，允许输入较大的等待期以估算提高承诺等待期再追加质押时的合计新增治理权。对于已有仓位，NFT 持有人可先直接调用 `Stake.increasePromisedWaitingPhases` 提高等待期，再按更新后的等待期通过 Hub 追加质押。Core 的解锁状态等质押条件在实际调用 Stake 时检查。[Core Stake 规格](https://github.com/LOVE20BSC/core/blob/main/docs/specs/04-stake.md#increasepromisedwaitingphases)
+质押报价在计算预计入池量后读取成员仓位。报价拒绝小于当前等待期的请求，回滚 `PromisedWaitingPhasesMismatch`，允许输入较大的等待期以估算提高承诺等待期再追加质押时的合计新增治理权。对于已有仓位，NFT 持有人可先直接调用 `Stake.increasePromisedWaitingPhases` 提高等待期，再按更新后的等待期通过 Hub 追加质押。实际调用 Stake 时，合约按 [Core 质押规格](https://love20bsc.github.io/core/specs/04-stake.html)检查解锁状态等质押条件。
 
 ### 退款
 
@@ -166,7 +164,7 @@ Hub 按本次交易相对于操作前余额的变化记录 `prepared` 与 `remai
 
 组 LP 事件依次记录 `preparedAmountA`、`preparedAmountB`、`remainingAmountA`、`remainingAmountB`、`liquidity`。最后一项为 Router 返回的实际铸出 LP 数量。原生币路径的 B 侧对应 WrappedNative。Hub 在首次建池前通过 Factory 查询或创建 Pair，事件使用 Factory 返回的实际 Pair 地址。
 
-四个 Hub 事件均在退款完成后发出。`prepared` 减 `remaining` 为对应一侧实际入池量，可与 Core 或 Router 的实际操作对账。索引器使用各事件的发射合约地址和 `topic0` 解析事实。槽位与字段顺序见 [事件规范 §6.1](https://github.com/LOVE20BSC/matt-gov/blob/main/docs/event-standards.md#61-字段顺序)。
+四个 Hub 事件均在退款完成后发出。`prepared` 减 `remaining` 为对应一侧实际入池量，可与 Core 或 Router 的实际操作对账。索引器使用各事件的发射合约地址和 `topic0` 解析事实。各事件的索引字段和参数顺序见[事件清单](script/events/events-baseline.txt)。
 
 ## 门禁
 
@@ -207,10 +205,7 @@ python3 test/deploy_scripts_test.py
 
 ## 部署
 
-本仓的**已部署合约集合未冻结**（每个新外围合约都是一个新模块），因此按
-[dev-standards.md §6.1](https://github.com/LOVE20BSC/matt-gov/blob/main/docs/dev-standards.md#61-deploy-脚本)
-**只按模块给入口，不设全仓统一的 `one_click_deploy.sh`**：统一入口要么重复部署已在链上的合约，
-要么覆盖不了下一个新模块。
+每个外围合约独立部署。部署 LOVE20Hub 时使用 [Hub 部署入口](script/deploy/one_click_deploy_hub.sh)，无需重新部署其他模块。
 
 ```bash
 script/deploy/one_click_deploy_hub.sh <network>   # 入口：编排 11 → 21 → 31
@@ -253,4 +248,4 @@ script/deploy/31_verify_hub.sh <network>          # 开源验证（按 VERIFY_SK
 | [HubFailureTest](test/HubFailureTest.t.sol) | 参数错误、单币冷启动限制、原生币退款失败、兑换数量边界、费用交叉核验 |
 | [deploy_scripts_test.py](test/deploy_scripts_test.py) | 部署脚本、参数来源、部署地址记录与开源验证配置 |
 
-公开参数和地址会随仓库发布到 GitHub Pages。`network.params` 的 `RPC_URL` 只填公开节点；验证 API Key、密码和带凭据的私有 RPC 统一写入已忽略的 `.account`，其中 `RPC_URL` 可覆盖公开节点。部署步骤必需 `.account`；只读校验在它存在时读取；验证步骤仅在实际提交验证时要求其中的 `ETHERSCAN_API_KEY`，不接受环境变量补位。
+[网络参数和合约地址](script/network/)随仓库公开。`network.params` 的 `RPC_URL` 只填公开节点；验证 API Key、密码和带凭据的私有 RPC 统一写入已忽略的 `.account`，其中 `RPC_URL` 可覆盖公开节点。部署步骤必需 `.account`；只读校验在它存在时读取；验证步骤仅在实际提交验证时要求其中的 `ETHERSCAN_API_KEY`，不接受环境变量补位。
