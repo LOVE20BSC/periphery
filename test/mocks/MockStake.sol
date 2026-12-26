@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity =0.8.37;
 
-import {IStake} from "@core/interfaces/IStake.sol";
+import {IStake, BoostStakeAbandonInfo, LiquidityStakeAbandonInfo} from "@core/interfaces/IStake.sol";
 import {IUniswapV2Pair} from "../../src/interfaces/IUniswapV2Pair.sol";
 import {MockERC20} from "./HubMocks.sol";
 
@@ -337,6 +337,34 @@ contract MockStake is IStake {
     }
 
     function unstake(address, uint256) external pure override {}
+
+    function abandonBoostStake(address, uint256) external pure override {}
+
+    function abandonLiquidityStake(address, uint256) external pure override {}
+
+    function boostStakeAbandonInfos(address, uint256, uint256, bool)
+        external pure override returns (BoostStakeAbandonInfo[] memory, uint256)
+    {
+        return (new BoostStakeAbandonInfo[](0), 0);
+    }
+
+    function boostStakeAbandonInfosByMemberId(address, uint256, uint256, uint256, bool)
+        external pure override returns (BoostStakeAbandonInfo[] memory, uint256)
+    {
+        return (new BoostStakeAbandonInfo[](0), 0);
+    }
+
+    function liquidityStakeAbandonInfos(address, uint256, uint256, bool)
+        external pure override returns (LiquidityStakeAbandonInfo[] memory, uint256)
+    {
+        return (new LiquidityStakeAbandonInfo[](0), 0);
+    }
+
+    function liquidityStakeAbandonInfosByMemberId(address, uint256, uint256, uint256, bool)
+        external pure override returns (LiquidityStakeAbandonInfo[] memory, uint256)
+    {
+        return (new LiquidityStakeAbandonInfo[](0), 0);
+    }
 
     function withdraw(address, uint256, uint256) external pure override {}
 
